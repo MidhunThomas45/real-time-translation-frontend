@@ -60,7 +60,7 @@ export function SharedSessionViewPage() {
             to="/"
             className="inline-block rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-slate-950"
           >
-            Go to Cicada Studio
+            Go to J⇄E Easy
           </Link>
         </div>
       </div>
@@ -122,7 +122,7 @@ export function SharedSessionViewPage() {
           to="/"
           className="rounded-full px-4 py-2 text-xs font-semibold glass-pill"
         >
-          Open Cicada Studio
+          Open J⇄E Easy
         </Link>
       </div>
 

@@ -3,10 +3,14 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { AppShell } from '@/components/layout/AppShell';
+import { AdminDashboardPage } from '@/pages/AdminDashboardPage';
 import { AuthPage } from '@/pages/AuthPage';
 import { BentoVoiceStudioPage } from '@/pages/BentoVoiceStudioPage';
 import { GlossaryPage } from '@/pages/GlossaryPage';
+import { HomePage } from '@/pages/HomePage';
 import { LiveSessionPage } from '@/pages/LiveSessionPage';
+import { MeetingRoomPage } from '@/pages/MeetingRoomPage';
+import { MeetingsHomePage } from '@/pages/MeetingsHomePage';
 import { SessionsDashboardPage } from '@/pages/SessionsDashboardPage';
 import { SharedSessionViewPage } from '@/pages/SharedSessionViewPage';
 import { VoicesStudioPage } from '@/pages/VoicesStudioPage';
@@ -33,12 +37,25 @@ function RequireAuth({ children }: { children: ReactNode }) {
     if (!token) return;
     authService
       .getMe()
-      .then((freshUser) => setUser(freshUser))
+      .then((freshUser) => {
+        setUser(freshUser);
+        if (freshUser.preferredLanguage) {
+          useWorkspaceStore.getState().setMyLanguage(freshUser.preferredLanguage);
+        }
+      })
       .catch(() => logout());
   }, [token, setUser, logout]);
 
   if (!token) {
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+  return <>{children}</>;
+}
+
+function RequireAdmin({ children }: { children: ReactNode }) {
+  const user = useAuthStore((s) => s.user);
+  if (user && user.role !== 'admin') {
+    return <Navigate to="/meetings" replace />;
   }
   return <>{children}</>;
 }
@@ -54,16 +71,20 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
+          {/* Public Flagship Desktop Home Page (Navbar + Hero + Features + Footer) */}
+          <Route index element={<HomePage />} />
+
           {/* Public Authentication Routes */}
           <Route path="/login" element={<AuthPage initialMode="login" />} />
           <Route path="/signup" element={<AuthPage initialMode="signup" />} />
 
-          {/* Public Shared Session Link Viewer */}
+          {/* Public Shareable Routes: Anyone with a /meet/:roomCode or /s/:shareId link can join! */}
           <Route element={<AppShell />}>
+            <Route path="/meet/:roomCode" element={<MeetingRoomPage />} />
             <Route path="/s/:shareId" element={<SharedSessionViewPage />} />
           </Route>
 
-          {/* Authenticated Workspace Routes */}
+          {/* Authenticated Desktop Workspace Routes */}
           <Route
             element={
               <RequireAuth>
@@ -71,11 +92,20 @@ export function App() {
               </RequireAuth>
             }
           >
-            <Route index element={<BentoVoiceStudioPage />} />
+            <Route path="meetings" element={<MeetingsHomePage />} />
+            <Route path="studio" element={<BentoVoiceStudioPage />} />
             <Route path="sessions" element={<SessionsDashboardPage />} />
             <Route path="sessions/:sessionId" element={<LiveSessionPage />} />
             <Route path="voices" element={<VoicesStudioPage />} />
             <Route path="glossary" element={<GlossaryPage />} />
+            <Route
+              path="admin"
+              element={
+                <RequireAdmin>
+                  <AdminDashboardPage />
+                </RequireAdmin>
+              }
+            />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

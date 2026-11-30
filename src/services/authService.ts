@@ -20,4 +20,10 @@ export const authService = {
     }),
 
   getMe: () => apiFetch<UserPublic>('/api/v1/auth/me'),
+
+  updateMe: (patch: { username?: string; preferredLanguage?: string }) =>
+    apiFetch<UserPublic>('/api/v1/auth/me', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
 };

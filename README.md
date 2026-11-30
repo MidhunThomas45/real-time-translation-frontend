@@ -1,4 +1,4 @@
-# Cicada Studio — English ↔ Japanese Real-Time Voice Translation Frontend
+# J⇄E Easy — Real-Time Multilingual Voice & Video Translation Frontend
 
 A **Minimalist Glassmorphism & Bento Box** React + TypeScript + Vite frontend engineered for the **Cicada Real-Time Multilingual Translation & Interpreting Backend** (`FastAPI + MongoDB + Google Gemini`).
 

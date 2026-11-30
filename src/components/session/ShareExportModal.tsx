@@ -18,7 +18,7 @@ const EXPORT_OPTIONS: Array<{ format: ExportFormat; label: string; desc: string 
   { format: 'markdown', label: 'Markdown (.md)', desc: 'Notes + bilingual transcript' },
   { format: 'srt', label: 'SubRip (.srt)', desc: 'Bilingual video subtitles' },
   { format: 'vtt', label: 'WebVTT (.vtt)', desc: 'Web player captions' },
-  { format: 'cicada', label: 'Cicada JSON', desc: 'Full portable session archive' },
+  { format: 'cicada', label: 'Session JSON', desc: 'Full portable session archive' },
 ];
 
 export function ShareExportModal({

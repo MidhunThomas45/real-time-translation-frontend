@@ -444,6 +444,9 @@ export interface UserPublic {
   id: string;
   username: string;
   email: string;
+  role: 'admin' | 'user';
+  isActive: boolean;
+  preferredLanguage: string;
   createdAt: string;
 }
 
@@ -458,9 +461,61 @@ export interface SignupRequest {
   username: string;
   email: string;
   password: string;
+  preferredLanguage?: string;
 }
 
 export interface LoginRequest {
   email: string;
   password: string;
+}
+
+export interface PlatformSettings {
+  defaultLanguage: string;
+  defaultVoice: string;
+  defaultRegister: JapaneseRegister;
+  allowGuestJoin: boolean;
+  autoNotesInterval: number;
+  announcementBanner: string;
+}
+
+export interface AdminOverviewResponse {
+  metrics: {
+    totalUsers: number;
+    adminUsers: number;
+    totalMeetings: number;
+    activeLiveRooms: number;
+    liveParticipants: number;
+    totalSessions: number;
+    totalGlossaryTerms: number;
+    totalTranslations: number;
+    totalShares: number;
+    avgLatencyMs: number;
+  };
+  system: {
+    appName: string;
+    env: string;
+    database: {
+      ok: boolean;
+      backend?: string;
+      database?: string;
+      url?: string;
+    };
+    models: {
+      fastModel: string;
+      audioModel: string;
+      ttsModel: string;
+      ttsHqModel: string;
+    };
+  };
+  platformSettings: PlatformSettings;
+}
+
+export interface TranslationLogEntry {
+  sessionId?: string | null;
+  sourceText: string;
+  translatedText: string;
+  detectedSourceLang: string;
+  targetLang: string;
+  latencyMs: number;
+  createdAt: string;
 }

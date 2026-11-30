@@ -81,7 +81,7 @@ export function SessionsDashboardPage() {
       toast.success(`Imported "${imported.title}"`);
       navigate(`/sessions/${imported.id}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Invalid Cicada JSON');
+      toast.error(err instanceof Error ? err.message : 'Invalid session JSON');
     }
   };
 
@@ -140,7 +140,7 @@ export function SessionsDashboardPage() {
           <div>
             <h2 className="text-sm font-bold">Import Portable Session</h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Restore any exported Cicada <code className="font-mono-code">session.json</code> archive directly into MongoDB.
+              Restore any exported J⇄E Easy <code className="font-mono-code">session.json</code> archive directly into MongoDB.
             </p>
           </div>
           <div className="mt-4">

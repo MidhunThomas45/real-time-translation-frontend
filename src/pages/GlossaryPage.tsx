@@ -119,7 +119,7 @@ export function GlossaryPage() {
             required
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder="e.g. 新幹線 or CicadaCloud"
+            placeholder="e.g. 新幹線 or JEEasy"
             className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-jp"
           />
         </div>

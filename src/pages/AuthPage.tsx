@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Eye,
@@ -7,12 +7,10 @@ import {
   Lock,
   Mail,
   Moon,
-  Sparkles,
   Sun,
   User,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { AuroraWaveVisualizer } from '@/components/common/AuroraWaveVisualizer';
 import { cn } from '@/lib/cn';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -37,11 +35,11 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (token) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/meetings" replace />;
   }
 
   const redirectPath =
-    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/';
+    (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/meetings';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,15 +52,22 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
           username: username.trim(),
           email: email.trim().toLowerCase(),
           password,
+          preferredLanguage: useWorkspaceStore.getState().myLanguage || 'en',
         });
         setAuth(res.accessToken, res.user);
-        toast.success(`Welcome to Cicada, ${res.user.username}!`);
+        if (res.user.preferredLanguage) {
+          useWorkspaceStore.getState().setMyLanguage(res.user.preferredLanguage);
+        }
+        toast.success(`Welcome to J⇄E Easy, ${res.user.username}!`);
       } else {
         const res = await authService.login({
           email: email.trim().toLowerCase(),
           password,
         });
         setAuth(res.accessToken, res.user);
+        if (res.user.preferredLanguage) {
+          useWorkspaceStore.getState().setMyLanguage(res.user.preferredLanguage);
+        }
         toast.success(`Welcome back, ${res.user.username}`);
       }
       navigate(redirectPath, { replace: true });
@@ -75,26 +80,15 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between bg-[#F8FAFC] dark:bg-[#070B14] text-slate-900 dark:text-slate-100 px-4 py-6 transition-colors overflow-hidden">
-      {/* Ambient Aurora Mesh */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div className="animate-aurora absolute -top-32 left-[15%] h-[380px] w-[520px] rounded-full bg-indigo-400/14 dark:bg-indigo-500/16 blur-3xl" />
-        <div className="animate-aurora-delayed absolute bottom-[-100px] right-[12%] h-[360px] w-[480px] rounded-full bg-emerald-400/12 dark:bg-teal-500/14 blur-3xl" />
-      </div>
-
-      {/* Top Minimal Bar */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-white dark:text-slate-950 font-bold text-sm">
-            蟬
+    <div className="relative min-h-screen flex flex-col justify-between bg-[#F6F8FC] dark:bg-[#090D16] text-slate-900 dark:text-slate-100 px-4 py-6 transition-colors">
+      {/* Top Minimal Header */}
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="flex h-9 px-2.5 items-center justify-center rounded-xl bg-indigo-600 text-white font-extrabold text-xs tracking-tight shadow-sm shadow-indigo-500/25">
+            J⇄E
           </div>
-          <div>
-            <span className="text-sm font-bold tracking-tight">Cicada Studio</span>
-            <span className="ml-2 rounded-md bg-indigo-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">
-              EN ⇄ 日本語
-            </span>
-          </div>
-        </div>
+          <span className="text-sm font-bold tracking-tight">J⇄E Easy</span>
+        </Link>
 
         <button
           type="button"
@@ -115,48 +109,9 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
         </button>
       </div>
 
-      {/* Centered Bento Split Card */}
-      <div className="relative z-10 mx-auto my-8 grid w-full max-w-4xl grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left Bento Brand & Bilingual Showcase Card */}
-        <div className="bento-card rounded-3xl p-7 lg:col-span-6 flex flex-col justify-between">
-          <div className="space-y-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
-              <Sparkles className="h-3.5 w-3.5" />
-              Real-Time Voice Translation
-            </span>
-
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight leading-tight">
-              Speak naturally across{' '}
-              <span className="text-indigo-600 dark:text-indigo-400">English</span> &{' '}
-              <span className="font-jp text-indigo-600 dark:text-indigo-400">日本語</span>.
-            </h1>
-
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-              Instant bidirectional voice interpreting, Kanji Furigana & Hepburn Romaji, polite/Keigo register control, and structured AI meeting notes.
-            </p>
-          </div>
-
-          <div className="my-6 rounded-2xl border border-slate-200/75 dark:border-white/8 bg-white/60 dark:bg-slate-900/45 p-4 space-y-2">
-            <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              <span>Live Dual-Card Preview</span>
-              <span>EN → JP (Keigo)</span>
-            </div>
-            <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-              “Thank you for joining our Tokyo product review today.”
-            </p>
-            <p className="text-xs font-jp text-indigo-600 dark:text-indigo-300 font-medium">
-              「本日は東京のプロダクトレビューにご参加いただき、誠にありがとうございます。」
-            </p>
-            <AuroraWaveVisualizer active={false} speaking height={44} />
-          </div>
-
-          <div className="text-[11px] text-slate-400">
-            Personal sessions, custom JA/EN glossaries, and neural voice preferences sync to your account.
-          </div>
-        </div>
-
-        {/* Right Bento Login / Signup Form Card */}
-        <div className="bento-card rounded-3xl p-7 lg:col-span-6 flex flex-col justify-center">
+      {/* Centered Single Standard Login / Signup Card */}
+      <div className="mx-auto my-8 w-full max-w-md">
+        <div className="bento-card rounded-3xl p-7 sm:p-8 shadow-xl">
           {/* Segmented Mode Switcher */}
           <div className="grid grid-cols-2 rounded-2xl p-1 glass-pill mb-6">
             <button
@@ -166,7 +121,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                 setErrorMsg(null);
               }}
               className={cn(
-                'rounded-xl py-2 text-xs font-semibold transition cursor-pointer',
+                'rounded-xl py-2.5 text-xs font-semibold transition cursor-pointer',
                 mode === 'login'
                   ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950'
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
@@ -181,7 +136,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                 setErrorMsg(null);
               }}
               className={cn(
-                'rounded-xl py-2 text-xs font-semibold transition cursor-pointer',
+                'rounded-xl py-2.5 text-xs font-semibold transition cursor-pointer',
                 mode === 'signup'
                   ? 'bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-950'
                   : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
@@ -192,10 +147,10 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
           </div>
 
           <div className="mb-5">
-            <h2 className="text-lg font-bold">
-              {mode === 'login' ? 'Welcome back' : 'Create your Cicada account'}
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <h1 className="text-xl font-bold">
+              {mode === 'login' ? 'Welcome back' : 'Create your J⇄E Easy account'}
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {mode === 'login'
                 ? 'Sign in with your registered email and password.'
                 : 'Each account is uniquely linked to your email address.'}
@@ -208,7 +163,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'signup' && (
               <div>
                 <label className="block text-xs font-semibold mb-1.5">Username</label>
@@ -223,7 +178,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="e.g. Midhun Thomas"
                     autoComplete="name"
-                    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/75 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/75 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
               </div>
@@ -240,14 +195,17 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   autoComplete="email"
-                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/75 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/75 pl-10 pr-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold mb-1.5">
-                Password {mode === 'signup' && <span className="text-slate-400 font-normal">(min 6 chars)</span>}
+                Password{' '}
+                {mode === 'signup' && (
+                  <span className="text-slate-400 font-normal">(min 6 chars)</span>
+                )}
               </label>
               <div className="relative flex items-center">
                 <Lock className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
@@ -259,7 +217,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/75 pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/75 pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 <button
                   type="button"
@@ -283,7 +241,7 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                     ? 'Signing In…'
                     : 'Creating Account…'
                   : mode === 'login'
-                    ? 'Sign In to Studio'
+                    ? 'Sign In'
                     : 'Create Account'}
               </span>
               <ArrowRight className="h-4 w-4" />
@@ -292,8 +250,8 @@ export function AuthPage({ initialMode = 'login' }: AuthPageProps) {
         </div>
       </div>
 
-      <div className="relative z-10 text-center text-[11px] text-slate-400">
-        Cicada Real-Time Translation · English ⇄ 日本語
+      <div className="text-center text-[11px] text-slate-400">
+        J⇄E Easy · Real-Time Multilingual Voice & Video Platform
       </div>
     </div>
   );

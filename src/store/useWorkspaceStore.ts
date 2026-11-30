@@ -15,6 +15,9 @@ export interface SavedShareMeta {
 
 interface WorkspaceState {
   theme: ThemeMode;
+  sidebarCollapsed: boolean;
+  /** Single unified user language: language the user speaks AND wants to hear */
+  myLanguage: string;
   sourceLang: string;
   targetLang: string;
   ttsVoice: string;
@@ -28,6 +31,8 @@ interface WorkspaceState {
 
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  setSidebarCollapsed: (collapsed: boolean) => void;
+  setMyLanguage: (lang: string) => void;
   setLanguages: (sourceLang: string, targetLang: string) => void;
   swapLanguages: () => void;
   setTtsVoice: (voice: string) => void;
@@ -50,7 +55,9 @@ function applyThemeClass(theme: ThemeMode): void {
 export const useWorkspaceStore = create<WorkspaceState>()(
   persist(
     (set, get) => ({
-      theme: 'light', // Crisp high-contrast White default for outdoor/daytime readability
+      theme: 'dark', // Sleek desktop native look with 1-click crisp Light Mode toggle
+      sidebarCollapsed: false,
+      myLanguage: 'en',
       sourceLang: 'auto',
       targetLang: 'ja',
       ttsVoice: 'Kore',
@@ -78,6 +85,10 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         applyThemeClass(next);
         set({ theme: next });
       },
+
+      setSidebarCollapsed: (sidebarCollapsed) => set({ sidebarCollapsed }),
+
+      setMyLanguage: (myLanguage) => set({ myLanguage }),
 
       setLanguages: (sourceLang, targetLang) => set({ sourceLang, targetLang }),
 
@@ -125,7 +136,7 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         })),
     }),
     {
-      name: 'cicada-bilingual-workspace-v1',
+      name: 'cicada-bilingual-workspace-v2',
       onRehydrateStorage: () => (state) => {
         if (state?.theme) {
           applyThemeClass(state.theme);
